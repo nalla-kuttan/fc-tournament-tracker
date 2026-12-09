@@ -44,6 +44,10 @@ interface Props {
   onFullTime: (home: number, away: number) => void;
 }
 
+// Read in click handlers only; kept outside the component so React's purity
+// check doesn't mistake it for a call made while rendering.
+const now = () => Date.now();
+
 // Keep score on a phone while the match is played; TV mode shows each goal
 // as it happens. Full time hands the score to the result form.
 export default function LiveScorer({ matchId, tournamentId, homeName, awayName, onFullTime }: Props) {
@@ -67,17 +71,17 @@ export default function LiveScorer({ matchId, tournamentId, homeName, awayName, 
     if (next) send(next);
   };
 
-  const kickOff = () => update({ matchId, home: 0, away: 0, status: 'live', startedAt: Date.now(), lastGoal: null, version: Date.now() });
+  const kickOff = () => update({ matchId, home: 0, away: 0, status: 'live', startedAt: now(), lastGoal: null, version: now() });
   const change = (side: 'home' | 'away', delta: number) => {
     if (!score) return;
     const value = Math.max(0, score[side] + delta);
     if (value === score[side]) return;
     if (delta > 0 && sound) playGoalSound();
-    update({ ...score, [side]: value, lastGoal: delta > 0 ? side : null, version: Date.now() });
+    update({ ...score, [side]: value, lastGoal: delta > 0 ? side : null, version: now() });
   };
   const fullTime = () => {
     if (!score) return;
-    update({ ...score, status: 'ended', lastGoal: null, version: Date.now() });
+    update({ ...score, status: 'ended', lastGoal: null, version: now() });
     onFullTime(score.home, score.away);
   };
 
@@ -137,7 +141,7 @@ export default function LiveScorer({ matchId, tournamentId, homeName, awayName, 
             </>
           ) : (
             <>
-              <Button onClick={() => update({ ...score, status: 'live', version: Date.now() })} color="inherit">Back to live</Button>
+              <Button onClick={() => update({ ...score, status: 'live', version: now() })} color="inherit">Back to live</Button>
               <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', alignSelf: 'center' }}>The score is in the form below. Add the stats and save.</Typography>
             </>
           )}

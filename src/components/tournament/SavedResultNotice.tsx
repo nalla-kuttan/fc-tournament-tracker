@@ -68,10 +68,14 @@ export default function SavedResultNotice() {
   }, []);
 
   useEffect(() => {
-    // Browser storage is only readable after mount.
-    show();
+    // Browser storage is only readable after mount, so check it just after
+    // the page paints rather than setting state inside the effect itself.
+    const frame = window.requestAnimationFrame(show);
     window.addEventListener(FLASH_EVENT, show);
-    return () => window.removeEventListener(FLASH_EVENT, show);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener(FLASH_EVENT, show);
+    };
   }, [pathname, show]);
 
   const close = () => {

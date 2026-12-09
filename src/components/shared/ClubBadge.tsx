@@ -15,11 +15,12 @@ export default function ClubBadge({ club, size = 28 }: { club: string | null | u
 
   if (crest && failed !== crest) {
     // The crest files are 250px wide; next/image serves a small WebP/AVIF copy
-    // sized to how the badge is shown instead of the full PNG.
+    // sized to how the badge is shown instead of the full PNG. Rendered as a
+    // plain Image, not a Box: Box treats width/height as its own style props
+    // and never passes them on, which next/image needs.
     const width = typeof size === 'number' ? size : 64;
     return (
-      <Box
-        component={Image}
+      <Image
         src={crest}
         alt=""
         aria-hidden
@@ -28,7 +29,7 @@ export default function ClubBadge({ club, size = 28 }: { club: string | null | u
         height={Math.round(width * 1.15)}
         sizes={typeof size === 'number' ? `${size}px` : '64px'}
         onError={() => setFailed(crest)}
-        sx={{ width: size, height, aspectRatio: '40 / 46', objectFit: 'contain', flexShrink: 0, display: 'block', filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.35))' }}
+        style={{ width: size, height, aspectRatio: '40 / 46', objectFit: 'contain', flexShrink: 0, display: 'block', filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.35))' }}
       />
     );
   }
